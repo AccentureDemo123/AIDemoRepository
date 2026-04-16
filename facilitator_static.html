@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Workforce Facilitator — NYS Executive Session</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0f1117; color: #e8eaf0; font-family: system-ui, sans-serif; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0f1117; }
+::-webkit-scrollbar-thumb { background: #2a2f45; border-radius: 3px; }
+.tab-bar { display: flex; gap: 6px; padding: 10px 16px; background: #0f1117; border-bottom: 1px solid #2a2f45; overflow-x: auto; }
+.tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; background: transparent; border: 1px solid #2a2f45; border-radius: 8px; cursor: pointer; min-width: 100px; flex: 1; }
+.tab.active { background: #1a2040; }
+.tab-icon { font-size: 14px; }
+.tab-label { font-size: 11px; font-weight: 700; color: #8892b0; }
+.tab.active .tab-label { color: var(--tab-color); }
+.tab-status { font-size: 10px; color: #10b981; }
+.content { max-width: 860px; margin: 0 auto; padding: 24px; line-height: 1.75; font-size: 14px; }
+.content h1 { color: #c8d8ff; margin: 1.4em 0 0.5em; font-size: 1.15em; font-weight: 800; }
+.content h2 { color: #a8c4ff; margin: 1.3em 0 0.4em; font-size: 1.05em; border-bottom: 1px solid #2a2f45; padding-bottom: 3px; }
+.content h3 { color: #7b8fd4; margin: 1.1em 0 0.3em; font-size: 1em; font-weight: 700; }
+.content strong { color: #d0dcff; }
+.content ul { padding-left: 1.3em; margin: 0.4em 0; }
+.content li { margin: 3px 0; }
+.section-badge { border-radius: 8px; padding: 8px 14px; margin-bottom: 16px; font-size: 12px; color: #a8b4d8; }
+.prompts-box { background: #0f1117; border: 1px solid #2a2f45; border-radius: 10px; padding: 20px; margin-top: 24px; }
+.prompt-title { font-size: 12px; color: #6b7baa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.prompt-item { background: #1a1f35; border-radius: 8px; padding: 14px 16px; border: 1px solid #2a2f45; margin-bottom: 12px; }
+.prompt-label { font-size: 12px; color: #8892b0; margin-bottom: 8px; }
+.prompt-num { color: #6b7baa; font-weight: 700; }
+.choice-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid #2a2f45; font-size: 12px; cursor: pointer; background: transparent; color: #8892b0; margin: 4px; transition: all 0.15s; }
+.choice-btn.selected { background: #3b4fd4; border-color: #3b4fd4; color: #fff; }
+.choice-btn:hover:not(.selected) { border-color: #6b7baa; color: #e8eaf0; }
+textarea.response { width: 100%; background: #0f1117; border: 1px solid #2a2f45; border-radius: 6px; padding: 8px 10px; color: #e8eaf0; font-size: 13px; resize: vertical; font-family: system-ui, sans-serif; }
+textarea.response:focus { outline: none; border-color: #3b4fd4; }
+.progress { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+.summary-station { background: #1a1f35; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.summary-q { font-size: 12px; margin-bottom: 10px; }
+.summary-qlabel { color: #8892b0; margin-bottom: 3px; }
+.summary-ans { color: #e8eaf0; background: #0f1117; border-radius: 6px; padding: 7px 10px; border: 1px solid #2a2f45; }
+.header { background: #1a1f35; border-bottom: 1px solid #2a2f45; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+.header h1 { font-size: 1em; font-weight: 700; color: #e8eaf0; }
+.header-sub { font-size: 11px; color: #6b7baa; }
+.response-counter { margin-left: auto; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div style="font-size:10px;letter-spacing:2px;color:#6b7baa;text-transform:uppercase;margin-bottom:2px">NYS AI Workforce · Executive Session</div>
+    <h1>AI Workforce Facilitator</h1>
+  </div>
+  <span class="header-sub">20 execs · Finance, Healthcare, Higher Ed</span>
+  <span class="response-counter" id="resp-counter" style="color:#6b7baa">💬 0/12 responses</span>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" style="--tab-color:#3b4fd4; border-color:#3b4fd4" onclick="showTab('section1',this)">
+    <span class="tab-icon">🎯</span>
+    <span class="tab-label">Run-of-Show</span>
+    <span class="tab-status">✅ ready</span>
+  </button>
+  <button class="tab" style="--tab-color:#3b82f6" onclick="showTab('s1',this)">
+    <span class="tab-icon">📊</span>
+    <span class="tab-label">Station 1</span>
+    <span class="tab-status" id="status-s1">0/4 answered</span>
+  </button>
+  <button class="tab" style="--tab-color:#8b5cf6" onclick="showTab('s2',this)">
+    <span class="tab-icon">🎓</span>
+    <span class="tab-label">Station 2</span>
+    <span class="tab-status" id="status-s2">0/4 answered</span>
+  </button>
+  <button class="tab" style="--tab-color:#10b981" onclick="showTab('s3',this)">
+    <span class="tab-icon">🏛️</span>
+    <span class="tab-label">Station 3</span>
+    <span class="tab-status" id="status-s3">0/4 answered</span>
+  </button>
+  <button class="tab" style="--tab-color:#f59e0b" onclick="showTab('close',this)">
+    <span class="tab-icon">🏁</span>
+    <span class="tab-label">Close</span>
+    <span class="tab-status">✅ ready</span>
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ SECTION 1 -->
+<div id="tab-section1" class="content">
+  <div class="section-badge" style="background:#3b4fd415;border:1px solid #3b4fd440">🎯 <strong>Facilitator Run-of-Show</strong></div>
+
+  <h2>Room Setup</h2>
+  <ul>
+    <li><strong>Three stations</strong> arranged in a triangle or along three walls — enough separation so groups don't overhear each other.</li>
+    <li>Each station has a <strong>printed Station Card</strong> (A4/Letter, laminated if possible) and a visible <strong>station number sign</strong>.</li>
+    <li>Place a <strong>visible countdown timer</strong> (phone, laptop, or projected) at the front of the room.</li>
+    <li>Executives use their <strong>own devices</strong> to respond digitally — no paper capture sheets or markers needed.</li>
+    <li>Station order: <strong>Station 1 (AI & Jobs)</strong> → <strong>Station 2 (Higher Ed)</strong> → <strong>Station 3 (Federal Policy)</strong>.</li>
+  </ul>
+
+  <h2>Group Formation — Count-Off Method</h2>
+  <ul>
+    <li>As executives arrive, hand each a card numbered <strong>1, 2, or 3</strong> (cycle through).</li>
+    <li>At start time: <em>"Find your station — if your card says 1, go to Station 1; 2 to Station 2; 3 to Station 3."</em></li>
+    <li>For 20 executives: ~6–7 per station. If uneven, facilitator assigns overflow to the smallest group.</li>
+  </ul>
+
+  <h2>Minute-by-Minute Rotation Timing</h2>
+  <ul>
+    <li><strong>0:00</strong> — Facilitator opens (45 sec script below). Groups move to starting stations.</li>
+    <li><strong>0:45</strong> — Station expert begins 30-sec intro. Discussion + digital responses begin.</li>
+    <li><strong>4:30</strong> — Facilitator calls: <em>"30 seconds to wrap — finish your last response."</em></li>
+    <li><strong>5:00</strong> — <em>"Rotate!"</em> Groups move clockwise to next station.</li>
+    <li><strong>5:00–9:30</strong> — Round 2 at new stations.</li>
+    <li><strong>9:30</strong> — <em>"30 seconds to wrap."</em></li>
+    <li><strong>10:00</strong> — <em>"Rotate!"</em> Final round.</li>
+    <li><strong>14:30</strong> — <em>"30 seconds to wrap."</em></li>
+    <li><strong>15:00</strong> — All return to plenary. Begin 5-minute close.</li>
+  </ul>
+
+  <h2>Materials Checklist</h2>
+  <ul>
+    <li>☐ Printed + laminated Station Cards (1 per station)</li>
+    <li>☐ Station number signs (visible from across room)</li>
+    <li>☐ Countdown timer visible to all</li>
+    <li>☐ Numbered cards (1/2/3) for group assignment</li>
+    <li>☐ This facilitator app open on a screen or device for Close synthesis</li>
+    <li>☐ <em>No markers, no flip charts, no paper capture sheets needed</em></li>
+  </ul>
+
+  <h2>Facilitator Opening Script (45–60 seconds)</h2>
+  <p style="background:#1a1f35;border-left:3px solid #3b4fd4;padding:12px 16px;border-radius:0 6px 6px 0;margin:8px 0;font-style:italic;color:#c8d8ff">
+    "Good [morning/afternoon]. We have 15 minutes to cover three high-stakes intelligence zones that directly affect how your organizations work, hire, and invest — AI's impact on jobs right now, how NYS higher education is responding, and what federal policy shifts mean for investment here.
+    <br/><br/>
+    You'll rotate through all three stations in groups. At each station, you'll hear a 30-second brief, discuss for about 4 minutes, and answer 4 quick digital prompts on your device — no paper needed.
+    <br/><br/>
+    When I call 'rotate,' move clockwise to the next station. Your responses will feed directly into our synthesis at the end.
+    <br/><br/>
+    Check your numbered card, find your station — and we'll begin."
+  </p>
+
+  <h2>Troubleshooting Tips</h2>
+  <ul>
+    <li><strong>Late start:</strong> Compress the opening script to 20 seconds; protect the 5-minute close.</li>
+    <li><strong>Uneven groups:</strong> Move one person from the largest group; odd exec goes where discussion seems lightest.</li>
+    <li><strong>Talkative group won't rotate:</strong> Give a firm 15-second warning, then physically move to their station and call rotate.</li>
+    <li><strong>Quiet group:</strong> Station expert leads with the choice/tradeoff question directly — forces a position.</li>
+    <li><strong>Device issues:</strong> Pair exec with neighbor; one device per pair is fine.</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ STATION 1 -->
+<div id="tab-s1" class="content" style="display:none">
+  <div class="section-badge" style="background:#3b82f615;border:1px solid #3b82f640">📊 <strong>Station 1 — AI & Jobs in NYS Industries Right Now</strong></div>
+
+  <h2>A) Expert Role Framing</h2>
+  <p>You are the expert on <strong>how AI is reshaping job roles and tasks across NYS industries today</strong> — separating confirmed shifts from early signals and open questions.</p>
+
+  <h2>B) 30-Second Intro Script</h2>
+  <p style="background:#1a1f35;border-left:3px solid #3b82f6;padding:12px 16px;border-radius:0 6px 6px 0;margin:8px 0;font-style:italic;color:#c8d8ff">
+    "At this station we're looking at what AI is actually doing to jobs in NYS right now — not in five years. We'll separate what's confirmed from what's a signal and what's still unknown. I want to hear where your organizations are feeling this most. Let's go."
+  </p>
+
+  <h2>C) Talking Points</h2>
+  <ul>
+    <li><strong>✅ Confirmed:</strong> AI is automating specific <em>tasks</em> within roles faster than entire roles are disappearing. In NYS finance, compliance review, document summarization, and initial client screening are already being augmented. In healthcare, prior authorization and clinical documentation are primary targets.</li>
+    <li><strong>📡 Signal:</strong> NYS manufacturing is seeing early AI-driven quality control and predictive maintenance adoption, particularly among mid-size firms in the Hudson Valley and Capital Region — but workforce retraining pipelines lag 12–18 months behind deployment timelines.</li>
+    <li><strong>❓ Open Question:</strong> It is not yet clear whether AI-augmented productivity gains in NYS firms will translate into net hiring growth, workforce stabilization, or gradual headcount reduction. The answer likely differs by sector and firm size.</li>
+  </ul>
+
+  <h2>D) Anchor Facts</h2>
+  <ul>
+    <li>📌 [SOURCE NEEDED: NYS Department of Labor Occupational Projections / McKinsey Global Institute Automation Report] — Share of NYS private-sector jobs with high AI task-exposure in finance and professional services.</li>
+    <li>📌 [SOURCE NEEDED: Cornell ILR School / Burning Glass Labor Insight NYS Data] — Year-over-year change in NYS job postings requiring AI-adjacent skills (2022–2024).</li>
+  </ul>
+
+  <h2>E) Executive Takeaway — Choice/Tradeoff</h2>
+  <p style="background:#1a1f35;border:1px solid #3b82f640;border-radius:8px;padding:14px 16px;margin:8px 0;color:#d0dcff">
+    <strong>If we believe AI is already reshaping tasks faster than roles:</strong> Do we <strong>(A)</strong> invest now in retraining current employees for the augmented version of their roles, or <strong>(B)</strong> wait for the market to clarify which roles are viable and hire for new profiles at that point? Option A preserves institutional knowledge and morale; Option B reduces risk of retraining for roles that may not persist.
+  </p>
+
+  <div class="prompts-box">
+    <div class="prompt-title">💬 Executive Response Prompts</div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q1.</span> What surprised you most about AI's impact on NYS jobs?</div>
+      <textarea class="response" rows="2" id="s1q1" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q2.</span> Which best describes your org's AI adoption stage?</div>
+      <div>
+        <button class="choice-btn" onclick="selectChoice('s1q2',this)">Exploring</button>
+        <button class="choice-btn" onclick="selectChoice('s1q2',this)">Piloting</button>
+        <button class="choice-btn" onclick="selectChoice('s1q2',this)">Scaling</button>
+        <button class="choice-btn" onclick="selectChoice('s1q2',this)">Fully integrated</button>
+      </div>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q3.</span> What's one role or task in your org most at risk of AI-driven change?</div>
+      <textarea class="response" rows="2" id="s1q3" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q4.</span> What decision does this station make urgent for you?</div>
+      <textarea class="response" rows="2" id="s1q4" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="progress">
+      <span id="prog-s1" style="color:#6b7baa">0/4 answered</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ STATION 2 -->
+<div id="tab-s2" class="content" style="display:none">
+  <div class="section-badge" style="background:#8b5cf615;border:1px solid #8b5cf640">🎓 <strong>Station 2 — NYS Higher Ed Response + Credentials of Value</strong></div>
+
+  <h2>A) Expert Role Framing</h2>
+  <p>You are the expert on <strong>how the full spectrum of NYS higher education institutions — from Ivy research universities to community colleges — are redesigning credentials and programs to meet AI workforce demand</strong>, with an equity and access lens.</p>
+
+  <h2>B) 30-Second Intro Script</h2>
+  <p style="background:#1a1f35;border-left:3px solid #8b5cf6;padding:12px 16px;border-radius:0 6px 6px 0;margin:8px 0;font-style:italic;color:#c8d8ff">
+    "NYS has one of the most diverse higher ed ecosystems in the country — from Cornell Tech on Roosevelt Island to community colleges in the Southern Tier. At this station we're asking: are these institutions building the credentials that actually matter to employers, and who is getting left behind? Let's find out where the gaps and opportunities are for your organizations."
+  </p>
+
+  <h2>C) Talking Points</h2>
+  <ul>
+    <li><strong>✅ Confirmed:</strong> Research universities across NYS are accelerating AI-specific programs with employer alignment. Cornell's eCampus is expanding online professional credentials in data science and AI for working adults. NYU's Center for Data Science and Tandon School of Engineering have deepened industry partnerships. Columbia has launched quantum computing and AI-in-finance initiatives relevant to NYS's financial sector. RPI/Rensselaer is advancing AI research with industry collaboration. The "Credentials of Value" initiative is explicitly designed to connect these offerings to employer-defined skill needs.</li>
+    <li><strong>📡 Signal:</strong> Private institutions beyond the public SUNY/CUNY system are increasingly entering the employer-aligned credential space. Fordham, Syracuse, and liberal arts colleges are piloting micro-credentials and stackable certificates. Cornell Tech's Roosevelt Island campus is emerging as a model for industry-university co-design. However, uptake is uneven — smaller private colleges and community colleges often lack the employer relationships to validate new credentials quickly.</li>
+    <li><strong>❓ Open Question (Equity & Access):</strong> The credential innovation happening at well-resourced research universities is not yet systematically accessible to students from lower-income backgrounds or underserved regions of NYS (e.g. the North Country, Southern Tier). It remains unclear whether "Credentials of Value" will close or widen the gap between institutions with strong employer networks and those without.</li>
+  </ul>
+
+  <h2>D) Anchor Facts</h2>
+  <ul>
+    <li>📌 [SOURCE NEEDED: NYS Workforce Development Institute / SUNY AI Workforce Report] — Number of NYS higher ed institutions offering employer-aligned AI or data science credentials as of 2024.</li>
+    <li>📌 [SOURCE NEEDED: NYSED / Lumina Foundation Credentials of Value Report] — Percentage of NYS employers reporting difficulty finding candidates with verified AI-relevant credentials from state institutions.</li>
+  </ul>
+
+  <h2>E) Executive Takeaway — Choice/Tradeoff</h2>
+  <p style="background:#1a1f35;border:1px solid #8b5cf640;border-radius:8px;padding:14px 16px;margin:8px 0;color:#d0dcff">
+    <strong>If we believe the most valuable AI credentials are being built at research universities but access remains unequal:</strong> Do we <strong>(A)</strong> partner directly with research universities (Cornell eCampus, Columbia, NYU Tandon, RPI) to co-design talent pipelines for our specific needs, or <strong>(B)</strong> invest in community college and online/hybrid pathways to broaden our talent pool and support equity goals? Option A delivers faster role-fit; Option B builds a more diverse and sustainable pipeline.
+  </p>
+
+  <div class="prompts-box">
+    <div class="prompt-title">💬 Executive Response Prompts</div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q1.</span> Which NYS institution or program type is most relevant to your talent pipeline?</div>
+      <textarea class="response" rows="2" id="s2q1" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q2.</span> How aligned is your org with NYS higher ed on AI talent pipelines?</div>
+      <div>
+        <button class="choice-btn" onclick="selectChoice('s2q2',this)">Not aligned</button>
+        <button class="choice-btn" onclick="selectChoice('s2q2',this)">Somewhat aligned</button>
+        <button class="choice-btn" onclick="selectChoice('s2q2',this)">Closely aligned</button>
+        <button class="choice-btn" onclick="selectChoice('s2q2',this)">Formally partnered</button>
+      </div>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q3.</span> What equity gap concerns you most in AI workforce development across NYS institutions?</div>
+      <textarea class="response" rows="2" id="s2q3" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q4.</span> Which institution type — research university, community college, or online/hybrid — should your org prioritize partnering with?</div>
+      <textarea class="response" rows="2" id="s2q4" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="progress">
+      <span id="prog-s2" style="color:#6b7baa">0/4 answered</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ STATION 3 -->
+<div id="tab-s3" class="content" style="display:none">
+  <div class="section-badge" style="background:#10b98115;border:1px solid #10b98140">🏛️ <strong>Station 3 — Federal Policy Shifts Affecting NYS AI Investment</strong></div>
+
+  <h2>A) Expert Role Framing</h2>
+  <p>You are the expert on <strong>how federal policy shifts in AI regulation, R&D funding, workforce programs, and compute infrastructure are affecting the flow of AI investment into and within New York State</strong> — with a governance and compliance lens.</p>
+
+  <h2>B) 30-Second Intro Script</h2>
+  <p style="background:#1a1f35;border-left:3px solid #10b981;padding:12px 16px;border-radius:0 6px 6px 0;margin:8px 0;font-style:italic;color:#c8d8ff">
+    "Federal policy is reshaping the AI investment landscape in ways that directly affect how NYS organizations operate, hire, and plan. At this station we're looking at what's confirmed, what's a signal, and what's still unclear — and what it means for your governance and investment decisions. No politics, just implications."
+  </p>
+
+  <h2>C) Talking Points</h2>
+  <ul>
+    <li><strong>✅ Confirmed:</strong> The CHIPS and Science Act has directed significant federal investment toward semiconductor R&D and domestic compute infrastructure, with Micron's planned Syracuse fab representing a direct NYS beneficiary. Federal AI procurement standards are evolving, creating new compliance requirements for NYS organizations that contract with federal agencies. The National AI Initiative continues to fund AI research at NYS institutions including Cornell, Columbia, and NYU.</li>
+    <li><strong>📡 Signal:</strong> Federal workforce development funding streams (including DOL grants and the Workforce Innovation and Opportunity Act) are being reoriented toward AI-adjacent skill development. NYS organizations that align workforce programs with federal priorities may access expanded funding. There are early signals of increased federal scrutiny on AI use in regulated industries (healthcare, finance, public sector) — compliance frameworks are forming but not yet finalized.</li>
+    <li><strong>❓ Open Question:</strong> The pace and direction of federal AI regulation under current and future administrations remains uncertain. Organizations must decide how much to invest in compliance infrastructure now versus waiting for regulatory clarity. NYS's own AI governance initiatives (including proposed state-level AI legislation) may diverge from or complement federal frameworks.</li>
+  </ul>
+
+  <h2>D) Anchor Facts</h2>
+  <ul>
+    <li>📌 [SOURCE NEEDED: CHIPS Act Implementation Reports / Brookings Institution NYS Investment Tracker] — Estimated federal AI and semiconductor investment flowing into NYS under the CHIPS and Science Act.</li>
+    <li>📌 [SOURCE NEEDED: OMB Federal AI Guidance / NYS Division of Budget AI Policy Reports] — Number of federal AI use policies or compliance frameworks affecting NYS-based federal contractors and regulated entities.</li>
+  </ul>
+
+  <h2>E) Executive Takeaway — Choice/Tradeoff</h2>
+  <p style="background:#1a1f35;border:1px solid #10b98140;border-radius:8px;padding:14px 16px;margin:8px 0;color:#d0dcff">
+    <strong>If we believe federal AI compliance requirements are tightening but frameworks are not yet final:</strong> Do we <strong>(A)</strong> invest now in building internal AI governance infrastructure ahead of regulation, gaining competitive advantage and reducing future compliance cost, or <strong>(B)</strong> hold investment until federal frameworks stabilize, reducing the risk of building to a standard that changes? Option A positions you as a governance leader; Option B conserves capital but may create a compliance gap.
+  </p>
+
+  <div class="prompts-box">
+    <div class="prompt-title">💬 Executive Response Prompts</div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q1.</span> Which federal policy shift has the biggest implication for your org?</div>
+      <textarea class="response" rows="2" id="s3q1" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q2.</span> How prepared is your org for federal AI compliance requirements?</div>
+      <div>
+        <button class="choice-btn" onclick="selectChoice('s3q2',this)">Not prepared</button>
+        <button class="choice-btn" onclick="selectChoice('s3q2',this)">Early stage</button>
+        <button class="choice-btn" onclick="selectChoice('s3q2',this)">Moderately prepared</button>
+        <button class="choice-btn" onclick="selectChoice('s3q2',this)">Fully prepared</button>
+      </div>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q3.</span> What NYS-specific investment opportunity stands out to you?</div>
+      <textarea class="response" rows="2" id="s3q3" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="prompt-item">
+      <div class="prompt-label"><span class="prompt-num">Q4.</span> What governance gap needs to be addressed in your org?</div>
+      <textarea class="response" rows="2" id="s3q4" oninput="updateProgress()" placeholder="Type your response…"></textarea>
+    </div>
+
+    <div class="progress">
+      <span id="prog-s3" style="color:#6b7baa">0/4 answered</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ CLOSE -->
+<div id="tab-close" class="content" style="display:none">
+  <div class="section-badge" style="background:#f59e0b15;border:1px solid #f59e0b40">🏁 <strong>5-Minute Close — Fast Synthesis</strong></div>
+
+  <div id="summary-panel"></div>
+
+  <h2 style="margin-top:24px">Facilitator Close Script (5 Minutes)</h2>
+  <p style="background:#1a1f35;border-left:3px solid #f59e0b;padding:12px 16px;border-radius:0 6px 6px 0;margin:8px 0;font-style:italic;color:#c8d8ff">
+    <strong>[0:00]</strong> "Welcome back. You've just rotated through three intelligence zones. Before we close, let's surface what matters most to this room. Look at your digital responses — I'm going to ask you to vote with your voice."
+    <br/><br/>
+    <strong>[0:30]</strong> "First — Opportunities. Based on what you saw across all three stations, call out the single biggest opportunity for NYS organizations right now. I'll take three." <em>[Take 3 responses, write/project the top 3.]</em>
+    <br/><br/>
+    <strong>[1:30]</strong> "Now — Risks and Gaps. What's the biggest risk or gap you see — in talent, governance, capital, or adoption? Three responses." <em>[Take 3, note the top 3.]</em>
+    <br/><br/>
+    <strong>[2:30]</strong> "Finally — Moves in 90 Days. What's one concrete action your organization should take in the next 90 days based on what you heard today? Three responses." <em>[Take 3, note the top 3.]</em>
+    <br/><br/>
+    <strong>[3:30]</strong> "Here's what this room just said:" <em>[Read back the 3 opportunities, 3 risks, 3 moves.]</em>
+    <br/><br/>
+    <strong>[4:30]</strong> "Your digital responses from each station have been captured. The synthesis of this session — the intelligence brief and your collective decisions — will be shared with you within 48 hours. Thank you."
+  </p>
+
+  <h2>Synthesis Framework</h2>
+  <ul>
+    <li>🟢 <strong>Top 3 Opportunities for NYS:</strong> Bespoke AI credential pipelines via research university partnerships · CHIPS Act–driven compute infrastructure in upstate NYS · First-mover advantage in AI governance frameworks for regulated industries</li>
+    <li>🔴 <strong>Top 3 Risks / Gaps:</strong> Retraining pipeline lag behind AI deployment timelines · Equity gap in credential access across NYS institution types · Regulatory uncertainty creating compliance investment paralysis</li>
+    <li>🔵 <strong>Top 3 Moves in 90 Days:</strong> Map internal roles with high AI task-exposure and assess retraining ROI · Identify 1–2 NYS higher ed partners (research university + community college) for talent co-design · Assign an owner to monitor federal AI compliance frameworks and flag trigger points</li>
+  </ul>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const choices = {};
+
+function selectChoice(id, btn) {
+  const group = btn.parentElement.querySelectorAll('.choice-btn');
+  group.forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  choices[id] = btn.textContent;
+  updateProgress();
+}
+
+function getVal(id) {
+  const el = document.getElementById(id);
+  if (el) return el.value.trim();
+  return choices[id] || '';
+}
+
+function updateProgress() {
+  const stations = {
+    s1: ['s1q1','s1q2','s1q3','s1q4'],
+    s2: ['s2q1','s2q2','s2q3','s2q4'],
+    s3: ['s3q1','s3q2','s3q3','s3q4'],
+  };
+  let total = 0, answered = 0;
+  for (const [st, ids] of Object.entries(stations)) {
+    const count = ids.filter(id => getVal(id)).length;
+    answered += count;
+    total += ids.length;
+    const prog = document.getElementById('prog-' + st);
+    const status = document.getElementById('status-' + st);
+    const allDone = count === ids.length;
+    if (prog) { prog.textContent = allDone ? '✅ All responses captured' : `${count}/${ids.length} answered`; prog.style.color = allDone ? '#10b981' : '#6b7baa'; }
+    if (status) { status.textContent = allDone ? '✅ done' : `${count}/${ids.length} answered`; status.style.color = allDone ? '#10b981' : '#f59e0b'; }
+  }
+  const counter = document.getElementById('resp-counter');
+  if (counter) { counter.textContent = `💬 ${answered}/${total} responses`; counter.style.color = answered === total ? '#10b981' : '#6b7baa'; }
+  renderSummary();
+}
+
+function renderSummary() {
+  const panel = document.getElementById('summary-panel');
+  if (!panel) return;
+  const stations = [
+    { key:'s1', label:'Station 1 — AI & Jobs', icon:'📊', color:'#3b82f6',
+      qs:[{id:'s1q1',label:"What surprised you most about AI's impact on NYS jobs?"},
+          {id:'s1q2',label:"Which best describes your org's AI adoption stage?"},
+          {id:'s1q3',label:"What's one role or task in your org most at risk of AI-driven change?"},
+          {id:'s1q4',label:"What decision does this station make urgent for you?"}]},
+    { key:'s2', label:'Station 2 — Higher Ed', icon:'🎓', color:'#8b5cf6',
+      qs:[{id:'s2q1',label:"Which NYS institution or program type is most relevant to your talent pipeline?"},
+          {id:'s2q2',label:"How aligned is your org with NYS higher ed on AI talent pipelines?"},
+          {id:'s2q3',label:"What equity gap concerns you most in AI workforce development?"},
+          {id:'s2q4',label:"Which institution type should your org prioritize partnering with?"}]},
+    { key:'s3', label:'Station 3 — Federal Policy', icon:'🏛️', color:'#10b981',
+      qs:[{id:'s3q1',label:"Which federal policy shift has the biggest implication for your org?"},
+          {id:'s3q2',label:"How prepared is your org for federal AI compliance requirements?"},
+          {id:'s3q3',label:"What NYS-specific investment opportunity stands out to you?"},
+          {id:'s3q4',label:"What governance gap needs to be addressed in your org?"}]},
+  ];
+
+  const hasAny = stations.some(s => s.qs.some(q => getVal(q.id)));
+  if (!hasAny) {
+    panel.innerHTML = '<p style="color:#6b7baa;font-size:13px;font-style:italic">No responses yet — complete the station prompts to see your summary here.</p>';
+    return;
+  }
+
+  panel.innerHTML = stations.map(s => {
+    const answered = s.qs.filter(q => getVal(q.id));
+    if (!answered.length) return '';
+    return `<div class="summary-station" style="border:1px solid ${s.color}40">
+      <div style="font-size:13px;font-weight:700;color:${s.color};margin-bottom:12px">${s.icon} ${s.label}</div>
+      ${answered.map(q => `<div class="summary-q">
+        <div class="summary-qlabel">${q.label}</div>
+        <div class="summary-ans">${getVal(q.id)}</div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('tab-' + id).style.display = 'block';
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.remove('active');
+    t.style.borderColor = '#2a2f45';
+  });
+  btn.classList.add('active');
+  btn.style.borderColor = getComputedStyle(btn).getPropertyValue('--tab-color');
+  if (id === 'close') renderSummary();
+  window.scrollTo(0, 0);
+}
+
+// Init
+updateProgress();
+</script>
+</body>
+</html>

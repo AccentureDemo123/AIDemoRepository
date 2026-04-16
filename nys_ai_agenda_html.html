@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NYS Business Community AI Workforce Agenda</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a18;font-size:15px;line-height:1.6}
+  h1{font-size:20px;font-weight:500}
+  h2{font-size:16px;font-weight:500}
+  input,textarea,button{font-family:inherit;font-size:14px}
+  input,textarea{width:100%;padding:7px 11px;border:0.5px solid #ccc;border-radius:7px;background:#fff;color:#1a1a18;outline:none}
+  input:focus,textarea:focus{border-color:#534AB7;box-shadow:0 0 0 2px rgba(83,74,183,0.15)}
+  button{cursor:pointer;border-radius:7px;padding:7px 16px;border:0.5px solid #ccc;background:#fff;color:#1a1a18;font-weight:500;transition:opacity .15s}
+  button:hover{opacity:.85}
+  .btn-primary{background:#534AB7;color:#fff;border:none}
+  .btn-info{background:#185FA5;color:#fff;border:none}
+  .card{background:#fff;border:0.5px solid #e0dfd8;border-radius:12px;padding:14px 16px}
+  .surface{background:#f0efe8;border:0.5px solid #e0dfd8;border-radius:12px;padding:12px 14px}
+  .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500}
+  .tab-bar{display:flex;border-bottom:0.5px solid #e0dfd8;background:#f0efe8;border-radius:12px 12px 0 0;overflow:hidden}
+  .tab{padding:8px 14px;font-size:13px;background:transparent;border:none;border-bottom:2px solid transparent;color:#888;cursor:pointer}
+  .tab.active{background:#fff;color:#1a1a18;font-weight:500;border-bottom:2px solid #534AB7}
+  .tab-body{background:#fff;border:0.5px solid #e0dfd8;border-top:none;border-radius:0 0 12px 12px;padding:14px 16px;min-height:200px}
+  .metric{background:#f0efe8;border-radius:8px;padding:10px 12px}
+  .metric-label{font-size:12px;color:#888;margin-bottom:2px}
+  .metric-val{font-size:22px;font-weight:500;line-height:1.1}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .feed-item{display:flex;gap:10px;padding:8px 0;border-bottom:0.5px solid #e8e7e0;align-items:flex-start}
+  .avatar{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+  .bar-track{height:6px;border-radius:3px;background:#eee;overflow:hidden;margin-top:4px}
+  .bar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+  .status-live{color:#0F6E56;font-weight:500}
+  .status-demo{color:#854F0B}
+  .info-banner{background:#E1F5EE;border:0.5px solid #9FE1CB;border-radius:8px;padding:10px 14px;font-size:13px;color:#0F6E56;margin-bottom:14px}
+  /* participant view */
+  #participant-view{display:none;max-width:480px;margin:0 auto;padding:2rem 1rem}
+  #participant-view.active{display:block}
+  #host-view.hidden{display:none}
+  .success-box{text-align:center;padding:3rem 1rem}
+  /* word cloud */
+  #wordcloud-container{min-height:140px;line-height:1.4}
+  .wc-word{display:inline-block;margin:3px 6px;transition:all .5s ease;line-height:1.2}
+  /* setup */
+  #setup-view{max-width:520px;margin:0 auto;padding:1.5rem 0}
+  #setup-view.hidden{display:none}
+  @media(max-width:520px){
+    .grid4{grid-template-columns:repeat(2,1fr)}
+    .tab{padding:7px 9px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div style="max-width:860px;margin:0 auto;padding:1rem">
+
+<!-- SETUP VIEW -->
+<div id="setup-view">
+  <h1 style="margin-bottom:6px">Connect to Firebase Realtime Database</h1>
+  <p style="font-size:13px;color:#666;margin-bottom:20px;line-height:1.6">
+    For a live event with up to 250 simultaneous participants, connect a free Firebase project.
+    <a href="https://console.firebase.google.com" target="_blank" style="color:#534AB7;margin-left:4px">Create one free →</a>
+  </p>
+  <div class="card" style="margin-bottom:14px">
+    <p style="font-size:12px;font-weight:500;color:#888;margin-bottom:12px">FIREBASE PROJECT CREDENTIALS</p>
+    <div style="margin-bottom:10px"><label style="font-size:12px;color:#666;display:block;margin-bottom:3px">API Key</label><input id="fb-apikey" placeholder="Enter API Key"/></div>
+    <div style="margin-bottom:10px"><label style="font-size:12px;color:#666;display:block;margin-bottom:3px">Project ID</label><input id="fb-projectid" placeholder="Enter Project ID"/></div>
+    <div style="margin-bottom:10px"><label style="font-size:12px;color:#666;display:block;margin-bottom:3px">App ID</label><input id="fb-appid" placeholder="Enter App ID"/></div>
+    <p id="setup-err" style="font-size:12px;color:#993C1D;margin:8px 0 0;display:none"></p>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="connectFirebase()">Connect &amp; go live</button>
+      <button onclick="startDemo()">Demo mode (no backend)</button>
+    </div>
+  </div>
+  <div class="card">
+    <p style="font-size:12px;font-weight:500;color:#888;margin-bottom:10px">QUICK SETUP GUIDE</p>
+    <div id="setup-steps"></div>
+  </div>
+</div>
+
+<!-- HOST VIEW -->
+<div id="host-view" class="hidden">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <div>
+      <h1 style="margin-bottom:3px">NYS Business Community AI Workforce Agenda</h1>
+      <p style="font-size:13px;color:#666">
+        <span id="conn-status" class="status-demo">● Demo mode (local only)</span>
+        <span style="margin-left:12px"><span id="sub-count">0</span> submissions · <span id="theme-count">0</span> themes</span>
+      </p>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button style="font-size:12px;padding:4px 10px;background:#EEEDFE;color:#534AB7;border:0.5px solid #AFA9EC" onclick="toggleView()">Participant view</button>
+      <button id="sim-btn" style="font-size:12px;padding:4px 10px" onclick="toggleSim()">Simulate</button>
+      <button style="font-size:12px;padding:4px 10px" onclick="clearAll()">Clear all</button>
+    </div>
+  </div>
+
+  <div id="live-banner" class="info-banner" style="display:none">
+    <strong>Share this page URL</strong> with attendees. They tap "Participant view" on their phone to submit. All responses sync here instantly.
+  </div>
+
+  <div class="surface" style="margin-bottom:14px">
+    <p style="font-size:13px;font-weight:500;color:#666;margin-bottom:8px">Host submit (or test)</p>
+    <input id="host-name" placeholder="Name" style="margin-bottom:8px"/>
+    <div style="display:flex;gap:8px">
+      <input id="host-input" placeholder="Type a commitment or policy ask..." onkeydown="if(event.key==='Enter')hostSubmit()"/>
+      <button class="btn-primary" onclick="hostSubmit()">Submit</button>
+    </div>
+  </div>
+
+  <div class="grid4" id="metrics">
+    <div class="metric"><div class="metric-label">Submissions</div><div class="metric-val" id="m-total">0</div></div>
+    <div class="metric"><div class="metric-label">Themes</div><div class="metric-val" id="m-themes">0</div></div>
+    <div class="metric"><div class="metric-label">Top theme</div><div class="metric-val" id="m-top" style="font-size:14px">—</div></div>
+    <div class="metric"><div class="metric-label">Top count</div><div class="metric-val" id="m-topcount">0</div></div>
+  </div>
+
+  <div style="margin-bottom:14px">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('agenda',this)">Living Agenda</button>
+      <button class="tab" onclick="switchTab('wordcloud',this)">Word Cloud</button>
+      <button class="tab" onclick="switchTab('feed',this)">Live Feed</button>
+      <button class="tab" onclick="switchTab('themes',this)">Themes</button>
+    </div>
+    <div class="tab-body">
+      <div id="tab-agenda"></div>
+      <div id="tab-wordcloud" style="display:none"><div id="wordcloud-container"></div></div>
+      <div id="tab-feed" style="display:none"><div id="feed-list"></div></div>
+      <div id="tab-themes" style="display:none"><div id="themes-bars"></div></div>
+    </div>
+  </div>
+
+  <div class="surface" style="margin-bottom:14px">
+    <p style="font-size:13px;font-weight:500;margin-bottom:10px">Export &amp; share</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-info" onclick="exportWord()">Download Word doc</button>
+      <button onclick="exportEmail()">Share via email</button>
+      <button id="copy-btn" onclick="copyText()">Copy as text</button>
+    </div>
+  </div>
+
+  <p style="font-size:12px;color:#aaa;text-align:center">Real-time sync via Firebase · AI theme clustering · NYS AI Workforce Summit</p>
+</div>
+
+<!-- PARTICIPANT VIEW -->
+<div id="participant-view">
+  <div id="part-form">
+    <h1 style="margin-bottom:6px">NYS AI Workforce Summit</h1>
+    <p style="font-size:14px;color:#666;margin-bottom:24px">What is your single biggest AI workforce commitment or policy ask?</p>
+    <input id="part-name" placeholder="Your name or organization (optional)" style="margin-bottom:10px"/>
+    <textarea id="part-text" rows="4" placeholder="Type your commitment or policy ask here..." style="margin-bottom:12px;resize:vertical"></textarea>
+    <button class="btn-primary" style="width:100%;padding:10px;font-size:15px" onclick="participantSubmit()">Submit my commitment</button>
+    <button style="width:100%;margin-top:8px;background:transparent;border:none;color:#888;font-size:13px" onclick="toggleView()">← Back to host view</button>
+  </div>
+  <div id="part-success" class="success-box" style="display:none">
+    <div style="font-size:48px;margin-bottom:12px">✓</div>
+    <h2 style="margin-bottom:8px">Commitment received!</h2>
+    <p style="font-size:14px;color:#666">Look at the main screen to see your input shape the agenda.</p>
+    <button style="margin-top:20px" onclick="resetParticipant()">Submit another</button>
+  </div>
+</div>
+
+</div><!-- /max-width wrapper -->
+
+<script>
+// ── DATA & THEMES ─────────────────────────────────────────────────────
+const THEMES = {
+  "Training & Upskilling":  {color:"#534AB7",bg:"#EEEDFE",words:["train","upskill","reskill","learn","education","bootcamp","curriculum","workforce development","apprentice","certification"]},
+  "Jobs & Transition":      {color:"#0F6E56",bg:"#E1F5EE",words:["job","hire","transition","displace","replace","worker","employment","career","retain","layoff"]},
+  "Policy & Regulation":    {color:"#993C1D",bg:"#FAECE7",words:["policy","regulat","law","legislat","rule","standard","compliance","govern","oversight","framework"]},
+  "Equity & Access":        {color:"#993556",bg:"#FBEAF0",words:["equity","access","divers","inclus","underserv","rural","minorit","fair","bias","gap"]},
+  "Small Business":         {color:"#854F0B",bg:"#FAEEDA",words:["small business","smb","startup","entrepreneur","local","main street","mom","pop","micro"]},
+  "Infrastructure":         {color:"#185FA5",bg:"#E6F1FB",words:["infrastructure","compute","broadband","cloud","data center","chip","hardware","network","digital"]},
+  "Partnerships":           {color:"#3B6D11",bg:"#EAF3DE",words:["partner","collaborat","university","college","suny","cuny","public-private","consortium","alliance","community college"]},
+};
+const SAMPLES = [
+  "Fund community college AI certification programs statewide",
+  "Require AI literacy training for all state-funded job programs",
+  "Create a small business AI adoption tax credit",
+  "Establish clear AI use disclosure requirements for employers",
+  "Build broadband infrastructure so rural workers can access AI tools",
+  "Partner with SUNY to develop AI apprenticeship pipelines",
+  "Protect workers from discriminatory AI hiring algorithms",
+  "Subsidize AI upskilling for displaced manufacturing workers",
+  "Create an NYS AI workforce transition fund",
+  "Mandate human oversight for AI in critical industries",
+  "Ensure equity in AI training access for underserved communities",
+  "Develop industry-recognized AI micro-credentials",
+  "Establish public-private AI research partnerships",
+  "Support small businesses adopting AI tools with grants",
+  "Create AI ethics standards for NYS employers",
+  "Invest in K-12 AI education curriculum",
+  "Protect gig workers affected by AI automation",
+  "Launch AI innovation hubs in upstate New York",
+  "Require transparency in AI-driven layoff decisions",
+  "Fund CUNY AI workforce development centers",
+];
+const SIM_NAMES = ["Maria G.","James T.","Priya S.","Robert L.","Aisha M.","Carlos R.","Diana K.","Mike O.","Fatima A.","Tom B."];
+const STOP = new Set(["a","an","the","and","or","for","to","in","of","with","that","this","is","are","will","we","our","all","by","be","on","at","from","as","their","into","can","have","it","its","who","how","not","but","also","more","make","need","ensure","create","build","support","develop","fund","provide","establish","require","new","york","nys","ai"]);
+
+let entries = [], db = null, simTimer = null, simIdx = 0, activeTab = "agenda", isSimulating = false;
+
+function classify(text) {
+  const l = text.toLowerCase();
+  let best = "Policy & Regulation", bestScore = 0;
+  for (const [t,d] of Object.entries(THEMES)) {
+    const s = d.words.filter(w=>l.includes(w)).length;
+    if (s > bestScore) { bestScore=s; best=t; }
+  }
+  return best;
+}
+
+function wordFreq(arr) {
+  const f={};
+  for (const e of arr) {
+    for (const w of e.text.toLowerCase().replace(/[^a-z\s]/g,"").split(/\s+/)) {
+      if (w.length>3 && !STOP.has(w)) f[w]=(f[w]||0)+1;
+    }
+  }
+  return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,40);
+}
+
+function groupThemes(arr) {
+  const g={};
+  for (const k of Object.keys(THEMES)) g[k]=[];
+  for (const e of arr) g[classify(e.text)].push(e);
+  return g;
+}
+
+// ── SETUP ─────────────────────────────────────────────────────────────
+const STEPS=["Go to console.firebase.google.com and create a new project","Click Realtime Database → Create Database → Start in test mode","Click gear icon → Project settings → Your apps → Add Web App","Copy the apiKey, projectId, and appId from the config snippet","Paste them above and click Connect","Share the page URL — up to 250 people can submit simultaneously"];
+document.getElementById("setup-steps").innerHTML=STEPS.map((s,i)=>`<div style="display:flex;gap:10px;margin-bottom:8px;align-items:flex-start"><span style="width:20px;height:20px;border-radius:50%;background:#EEEDFE;color:#534AB7;font-size:11px;font-weight:500;flex-shrink:0;display:flex;align-items:center;justify-content:center">${i+1}</span><span style="font-size:13px;line-height:1.5">${s}</span></div>`).join("");
+
+async function connectFirebase() {
+  const apiKey=document.getElementById("fb-apikey").value.trim();
+  const projectId=document.getElementById("fb-projectid").value.trim();
+  const appId=document.getElementById("fb-appid").value.trim();
+  const err=document.getElementById("setup-err");
+  if (!apiKey||!projectId||!appId){err.textContent="All three fields are required.";err.style.display="block";return;}
+  err.style.display="none";
+  try {
+    const {initializeApp,getApps}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const {getDatabase}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    const app=getApps().length?getApps()[0]:initializeApp({apiKey,projectId,appId});
+    db=getDatabase(app);
+    startLive();
+  } catch(e){err.textContent="Connection failed: "+e.message;err.style.display="block";}
+}
+
+function startDemo(){db=null;showHost();}
+
+async function startLive(){
+  showHost();
+  document.getElementById("conn-status").textContent="● Live — Firebase connected";
+  document.getElementById("conn-status").className="status-live";
+  document.getElementById("live-banner").style.display="block";
+  const {ref,onValue}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+  onValue(ref(db,"submissions"),snap=>{
+    const val=snap.val();
+    if(!val){entries=[];render();return;}
+    entries=Object.entries(val).map(([id,v])=>({id,...v})).sort((a,b)=>b.ts-a.ts);
+    render();
+  });
+}
+
+function showHost(){
+  document.getElementById("setup-view").classList.add("hidden");
+  document.getElementById("host-view").classList.remove("hidden");
+  render();
+}
+
+// ── PUSH ENTRY ────────────────────────────────────────────────────────
+async function pushEntry(text,name){
+  if(!text.trim())return;
+  const e={text:text.trim(),name:name||"Anonymous",theme:classify(text),ts:Date.now()};
+  if(db){
+    const {ref,push}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    push(ref(db,"submissions"),e);
+  } else {
+    entries.unshift({id:Date.now()+Math.random(),...e});
+    render();
+  }
+}
+
+function hostSubmit(){
+  const t=document.getElementById("host-input").value.trim();
+  const n=document.getElementById("host-name").value.trim();
+  if(!t)return;
+  pushEntry(t,n||"Host");
+  document.getElementById("host-input").value="";
+}
+
+function participantSubmit(){
+  const t=document.getElementById("part-text").value.trim();
+  const n=document.getElementById("part-name").value.trim();
+  if(!t)return;
+  pushEntry(t,n||"Participant");
+  document.getElementById("part-form").style.display="none";
+  document.getElementById("part-success").style.display="block";
+}
+
+function resetParticipant(){
+  document.getElementById("part-text").value="";
+  document.getElementById("part-name").value="";
+  document.getElementById("part-form").style.display="block";
+  document.getElementById("part-success").style.display="none";
+}
+
+// ── SIMULATION ────────────────────────────────────────────────────────
+function toggleSim(){
+  if(isSimulating){clearInterval(simTimer);isSimulating=false;document.getElementById("sim-btn").textContent="Simulate";document.getElementById("sim-btn").style.background="";}
+  else{isSimulating=true;document.getElementById("sim-btn").textContent="Stop sim";document.getElementById("sim-btn").style.background="#FAECE7";document.getElementById("sim-btn").style.color="#993C1D";
+    simTimer=setInterval(()=>{pushEntry(SAMPLES[simIdx%SAMPLES.length],SIM_NAMES[simIdx%SIM_NAMES.length]);simIdx++;},900);}
+}
+
+async function clearAll(){
+  if(!confirm("Clear all submissions?"))return;
+  if(db){const {ref,remove}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");remove(ref(db,"submissions"));}
+  else{entries=[];render();}
+}
+
+// ── VIEWS ─────────────────────────────────────────────────────────────
+function toggleView(){
+  const hv=document.getElementById("host-view"), pv=document.getElementById("participant-view");
+  if(hv.classList.contains("hidden")){hv.classList.remove("hidden");pv.classList.remove("active");}
+  else{hv.classList.add("hidden");pv.classList.add("active");}
+}
+
+function switchTab(name,btn){
+  activeTab=name;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  ["agenda","wordcloud","feed","themes"].forEach(id=>document.getElementById("tab-"+id).style.display=id===name?"block":"none");
+  render();
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────
+function render(){
+  const g=groupThemes(entries);
+  const sorted=Object.entries(g).filter(([,v])=>v.length>0).sort((a,b)=>b[1].length-a[1].length);
+  const total=entries.length, themeCount=sorted.length;
+
+  document.getElementById("sub-count").textContent=total;
+  document.getElementById("theme-count").textContent=themeCount;
+  document.getElementById("m-total").textContent=total;
+  document.getElementById("m-themes").textContent=themeCount;
+  document.getElementById("m-top").textContent=sorted[0]?sorted[0][0].split(" ")[0]+"…":"—";
+  document.getElementById("m-topcount").textContent=sorted[0]?sorted[0][1].length:0;
+
+  if(activeTab==="agenda") renderAgenda(sorted, total);
+  if(activeTab==="wordcloud") renderCloud();
+  if(activeTab==="feed") renderFeed();
+  if(activeTab==="themes") renderThemeBars(g, total);
+}
+
+function renderAgenda(sorted, total){
+  const el=document.getElementById("tab-agenda");
+  if(!sorted.length){el.innerHTML='<p style="color:#aaa;font-size:14px;font-style:italic">The agenda will appear here as submissions arrive...</p>';return;}
+  el.innerHTML=`<p style="font-size:13px;color:#888;margin-bottom:16px"><em>Auto-generated from ${total} live submissions · updates in real time</em></p>`+
+    sorted.map(([theme,items])=>{
+      const td=THEMES[theme];
+      const rows=items.slice(0,4).map(e=>`<li style="font-size:13px;margin-bottom:4px;line-height:1.5">${esc(e.text)}</li>`).join("")+
+        (items.length>4?`<li style="font-size:12px;color:#aaa;list-style:none;margin-left:-4px">+ ${items.length-4} more...</li>`:"");
+      return `<div style="margin-bottom:20px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="width:10px;height:10px;border-radius:2px;background:${td.color};display:inline-block"></span>
+          <span style="font-size:14px;font-weight:500;color:${td.color}">${theme}</span>
+          <span class="badge" style="background:${td.bg};color:${td.color}">${items.length} commitments</span>
+        </div>
+        <ul style="padding-left:20px">${rows}</ul></div>`;
+    }).join("");
+}
+
+function renderCloud(){
+  const wf=wordFreq(entries);
+  const el=document.getElementById("wordcloud-container");
+  if(!wf.length){el.innerHTML='<p style="color:#aaa;font-size:14px;text-align:center;padding:2rem 0">Waiting for submissions...</p>';return;}
+  const max=wf[0][1];
+  const colors=["#534AB7","#0F6E56","#993C1D","#185FA5","#854F0B","#993556","#3B6D11"];
+  el.innerHTML=wf.map(([w,c],i)=>`<span class="wc-word" style="font-size:${Math.max(11,Math.round(11+(c/max)*26))}px;color:${colors[i%colors.length]};font-weight:${c>max*.6?500:400}">${w}</span>`).join("");
+}
+
+function renderFeed(){
+  const el=document.getElementById("feed-list");
+  if(!entries.length){el.innerHTML='<p style="color:#aaa;font-size:14px">No submissions yet.</p>';return;}
+  el.innerHTML=entries.map(e=>{
+    const td=THEMES[e.theme]||{color:"#888",bg:"#eee"};
+    return `<div class="feed-item">
+      <div class="avatar" style="background:${td.bg};color:${td.color}">${(e.name||"A")[0].toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;gap:6px;align-items:baseline;flex-wrap:wrap">
+          <span style="font-size:12px;font-weight:500">${esc(e.name)}</span>
+          <span class="badge" style="background:${td.bg};color:${td.color}">${e.theme}</span>
+        </div>
+        <p style="margin:2px 0 0;font-size:13px;line-height:1.4">${esc(e.text)}</p>
+      </div></div>`;
+  }).join("");
+}
+
+function renderThemeBars(g, total){
+  const el=document.getElementById("themes-bars");
+  el.innerHTML=Object.entries(THEMES).map(([theme,td])=>{
+    const c=(g[theme]||[]).length, pct=total?Math.round(c/total*100):0;
+    return `<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:13px">${theme}</span>
+        <span style="font-size:12px;color:#888">${c} (${pct}%)</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${td.color}"></div></div></div>`;
+  }).join("");
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function agendaText(){
+  const g=groupThemes(entries);
+  const sorted=Object.entries(g).filter(([,v])=>v.length>0).sort((a,b)=>b[1].length-a[1].length);
+  const date=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  let t=`NYS BUSINESS COMMUNITY AI WORKFORCE AGENDA\nGenerated: ${date}\nTotal Submissions: ${entries.length}\n${"─".repeat(55)}\n\n`;
+  for(const [theme,items] of sorted){
+    t+=`${theme.toUpperCase()} (${items.length} commitments)\n${"─".repeat(40)}\n`;
+    for(const e of items)t+=`  • ${e.text}\n    — ${e.name}\n`;
+    t+="\n";
+  }
+  t+=`Top keywords: ${wordFreq(entries).slice(0,10).map(([w])=>w).join(", ")}\n\nCrowd-sourced live at the NYS AI Workforce Summit.\n`;
+  return t;
+}
+
+function agendaWordXML(){
+  const g=groupThemes(entries);
+  const sorted=Object.entries(g).filter(([,v])=>v.length>0).sort((a,b)=>b[1].length-a[1].length);
+  const date=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  const tc={"Training & Upskilling":"7F77DD","Jobs & Transition":"1D9E75","Policy & Regulation":"D85A30","Equity & Access":"D4537E","Small Business":"BA7517","Infrastructure":"378ADD","Partnerships":"639922"};
+  let body=`<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/><w:color w:val="534AB7"/></w:rPr><w:t>NYS Business Community AI Workforce Agenda</w:t></w:r></w:p>
+<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="22"/><w:color w:val="888780"/></w:rPr><w:t>Generated ${date} • ${entries.length} submissions</w:t></w:r></w:p><w:p><w:r><w:t></w:t></w:r></w:p>`;
+  for(const [theme,items] of sorted){
+    const hex=tc[theme]||"534AB7";
+    body+=`<w:p><w:r><w:rPr><w:b/><w:sz w:val="28"/><w:color w:val="${hex}"/></w:rPr><w:t>${theme} (${items.length})</w:t></w:r></w:p>`;
+    for(const e of items){
+      body+=`<w:p><w:pPr><w:ind w:left="360"/></w:pPr><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t xml:space="preserve">• ${esc(e.text)}</w:t></w:r></w:p>
+<w:p><w:pPr><w:ind w:left="720"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/><w:color w:val="888780"/><w:i/></w:rPr><w:t xml:space="preserve">— ${esc(e.name)}</w:t></w:r></w:p>`;
+    }
+    body+=`<w:p><w:r><w:t></w:t></w:r></w:p>`;
+  }
+  body+=`<w:p><w:r><w:rPr><w:sz w:val="18"/><w:color w:val="888780"/><w:i/></w:rPr><w:t>Top keywords: ${wordFreq(entries).slice(0,10).map(([w])=>w).join(", ")}</w:t></w:r></w:p>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><?mso-application progid="Word.Document"?><w:wordDocument xmlns:w="http://schemas.microsoft.com/office/word/2003/wordml"><w:body>${body}</w:body></w:wordDocument>`;
+}
+
+function exportWord(){
+  const blob=new Blob([agendaWordXML()],{type:"application/msword"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="NYS_AI_Workforce_Agenda.doc";a.click();
+}
+function exportEmail(){
+  window.location.href=`mailto:?subject=${encodeURIComponent("NYS Business Community AI Workforce Agenda")}&body=${encodeURIComponent(agendaText())}`;
+}
+function copyText(){
+  navigator.clipboard.writeText(agendaText()).then(()=>{
+    const b=document.getElementById("copy-btn");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy as text",2000);
+  });
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────
+// Start in demo mode immediately
+startDemo();
+</script>
+</body>
+</html>
